@@ -10,6 +10,7 @@
  */
 
 import { SearchableSelect } from "@/components/ui/searchable-select";
+import { artworkFileError } from "@/lib/uploads/artwork-file";
 import { Field } from "@/components/site/field";
 import { MetadataLanguage } from "./metadata-language";
 import type { WizardState } from "@/lib/releases/wizard-types";
@@ -94,6 +95,8 @@ export function StepRelease({
               return;
             }
             setError("");
+            const fileError = artworkFileError(file);
+            if (fileError) { setError(fileError); return; }
             const dims = await readImageFileDimensions(file);
             if (
               !dims ||
@@ -114,7 +117,7 @@ export function StepRelease({
               artworkUrl: null,
             });
           }}
-          helper={`Minimum ${REQUIRED_ARTWORK_SIZE}×${REQUIRED_ARTWORK_SIZE}px — square JPEG, PNG, or WebP. Larger square images are accepted.`}
+          helper={`Minimum ${REQUIRED_ARTWORK_SIZE}×${REQUIRED_ARTWORK_SIZE}px — square JPEG, PNG, or WebP, up to 10 MB. Larger square images are accepted.`}
         />
 
         <div className="grid gap-2">

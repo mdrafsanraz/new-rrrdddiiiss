@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
+import { artworkFileError } from "@/lib/uploads/artwork-file";
 
 type TrackOption = {
   id: string;
@@ -108,8 +109,15 @@ export function ReplaceReleaseMediaForm({
           type="file"
           accept="image/jpeg,image/png,image/webp"
           className="block w-full text-sm file:mr-3 file:border-0 file:bg-primary file:px-3 file:py-2 file:text-sm file:font-medium file:text-primary-foreground"
-          onChange={(e) => setArtwork(e.target.files?.[0] ?? null)}
+          onChange={(e) => {
+            const file = e.target.files?.[0] ?? null;
+            const message = file ? artworkFileError(file) : null;
+            setError(message ?? "");
+            setArtwork(message ? null : file);
+            if (message) e.target.value = "";
+          }}
         />
+        <p className="text-xs text-muted-foreground">JPEG, PNG, or WebP, up to 10 MB.</p>
       </div>
 
       {tracks.length > 1 ? (

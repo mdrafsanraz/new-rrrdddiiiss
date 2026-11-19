@@ -1,6 +1,7 @@
 "use client";
 import { isRecordingCountry } from "@/lib/releases/recording-country";
 import { artistSelectionError } from "@/lib/releases/artist-credits";
+import { artworkFileError } from "@/lib/uploads/artwork-file";
 
 /**
  * Release Builder — Release → Distribution → Tracks → Credits → Review.
@@ -114,6 +115,10 @@ function validateStep(
   roleCategories?: Map<string, string>
 ): string | null {
   if (step === STEP_RELEASE) {
+    if (state.artworkFile) {
+      const artworkError = artworkFileError(state.artworkFile);
+      if (artworkError) return artworkError;
+    }
     if (!state.artworkFile && !state.artworkUrl) {
       return "Please add cover artwork.";
     }

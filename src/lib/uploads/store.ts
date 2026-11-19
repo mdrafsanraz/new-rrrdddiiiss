@@ -4,6 +4,7 @@ import { randomBytes } from "node:crypto";
 import { readImageDimensions } from "@/lib/uploads/image-dimensions";
 import { getObject, isS3Configured, putObject } from "@/lib/uploads/s3";
 import { inspectAudioBytes } from "@/lib/audio/compatibility";
+import { ARTWORK_MAX_BYTES, ARTWORK_SIZE_ERROR, artworkFileError } from "./artwork-file";
 
 /** Minimum cover artwork dimensions; artwork must also be square. */
 export const REQUIRED_ARTWORK_SIZE = 3000;
@@ -115,7 +116,7 @@ async function validateFile(
   if (file.size <= 0 || file.size > maxBytes) {
     throw new Error(
       kind === "artwork"
-        ? "Artwork must be under 10 MB"
+        ? ARTWORK_SIZE_ERROR
         : "Audio must be under 200 MB"
     );
   }
@@ -150,8 +151,10 @@ async function validateFile(
   };
 }
 
-export function validateArtwork(file: File) {
-  return validateFile("artwork", file, ARTWORK_TYPES, 10 * 1024 * 1024);
+export async function validateArtwork(file: File) {
+  const error = artworkFileError(file);
+  if (error) throw new Error(error);
+  return validateFile("artwork", file, ARTWORK_TYPES, ARTWORK_MAX_BYTES);
 }
 
 export function validateAudio(file: File) {

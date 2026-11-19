@@ -18,6 +18,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import { artworkFileError } from "@/lib/uploads/artwork-file";
 import {
   ArrowRight,
   Check,
@@ -216,6 +217,7 @@ export function SubmissionProgress({
   const [running, setRunning] = useState(false);
   const [pendingFile, setPendingFile] = useState<PendingFileRequest | null>(null);
   const [pendingAudioError, setPendingAudioError] = useState<string | null>(null);
+  const [pendingArtworkError, setPendingArtworkError] = useState<string | null>(null);
   const [pendingRejectedAudio, setPendingRejectedAudio] = useState<File | null>(null);
   const [convertingPendingAudio, setConvertingPendingAudio] = useState(false);
 
@@ -844,6 +846,9 @@ export function SubmissionProgress({
                 const file = e.target.files?.[0] ?? null;
                 if (!file) return;
                 if (pendingFile.kind === "artwork") {
+                  const error = artworkFileError(file);
+                  setPendingArtworkError(error);
+                  if (error) { e.target.value = ""; return; }
                   artworkFileRef.current = file;
                   setPendingFile(null);
                   void runSubmission();
@@ -854,6 +859,7 @@ export function SubmissionProgress({
                 }
               }}
             />
+            {pendingFile.kind === "artwork" && pendingArtworkError ? <p role="alert" className="mt-3 text-sm text-destructive">{pendingArtworkError}</p> : null}
             {pendingFile.kind === "audio" && pendingAudioError ? (
               <div className="mt-3 border-l-2 border-destructive pl-3">
                 <p className="text-sm text-destructive">{pendingAudioError}</p>

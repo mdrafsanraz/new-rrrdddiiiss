@@ -35,8 +35,12 @@ export async function POST(request: Request, { params }: Params) {
     return NextResponse.json({ error: "No artwork file provided." }, { status: 400 });
   }
 
+  let validated;
+  try { validated = await validateArtwork(file); }
+  catch (error) {
+    return NextResponse.json({ error: error instanceof Error ? error.message : "Invalid artwork file." }, { status: 400 });
+  }
   try {
-    const validated = await validateArtwork(file);
     const outcome = await withSubmissionLock(id, () =>
       uploadArtworkForSubmit(release, validated)
     );
