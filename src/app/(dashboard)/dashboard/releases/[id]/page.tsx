@@ -41,6 +41,7 @@ import {
   type DeliveryStatusData,
 } from "@/components/dashboard/release-view/release-tabs";
 import { DashboardProviderArtwork } from "@/components/dashboard/provider-media";
+import { releaseRequiredActions } from "@/lib/releases/action-required";
 
 type Props = { params: Promise<{ id: string }> };
 
@@ -55,6 +56,7 @@ const releaseInclude = {
     include: { documents: { select: { id: true } } },
   },
   documents: { orderBy: { createdAt: "desc" as const }, take: 20 },
+  activities: { where: { type: "sync_error" as const }, orderBy: { createdAt: "desc" as const }, take: 1, select: { description: true } },
 };
 
 export default async function ReleaseDetailPage({ params }: Props) {
@@ -105,6 +107,7 @@ export default async function ReleaseDetailPage({ params }: Props) {
         ...release,
         reviewIssues: [],
         documents: [],
+        activities: [],
       };
     }
   }
@@ -194,6 +197,16 @@ export default async function ReleaseDetailPage({ params }: Props) {
     if (territoriesResult.status === "fulfilled")
       territoryNames = territoriesResult.value;
   }
+
+  const requiredActions = facing === "action_required" ? releaseRequiredActions({
+    syncError: release.syncError,
+    reviewNotes: release.reviewNotes,
+    issues: openIssues,
+    lastSubmissionError: release.activities[0]?.description,
+    delivery,
+    cachedDeliveryJson: release.deliveryJson,
+    outletNames,
+  }) : [];
 
   const { canDelete: canDeleteLifecycle, canTakedown, takedownDisabledReason } =
     computeReleaseLifecycleActions({
@@ -423,10 +436,19 @@ export default async function ReleaseDetailPage({ params }: Props) {
         </Callout>
       ) : null}
 
-      {release.syncError && facing === "action_required" ? (
+      {facing === "action_required" ? (
+        <div id="required-actions" className="scroll-mt-6">
         <Callout tone="warning" icon={<WarningCircle size={18} weight="fill" aria-hidden />} title="Action required">
-          <p>{release.syncError}</p>
+          <p>Create a support ticket to resolve the issues below. Include your reply and any requested information so the RDISTRO team can help.</p>
+          {requiredActions.length ? <div className="mt-4 space-y-3">
+            {requiredActions.map((action, index) => <article key={`${action.title}-${index}`} className="rounded-lg border border-amber-200/80 bg-white/60 p-3.5 dark:border-amber-500/20 dark:bg-black/10">
+              <h3 className="text-sm font-semibold">{action.title}</h3>
+              {action.message ? <p className="mt-1 whitespace-pre-wrap break-words leading-relaxed">{action.message}</p> : null}
+            </article>)}
+          </div> : <p className="mt-3">No detailed reason is available yet. Create a support ticket so our team can check this release.</p>}
+          <Link href={`/dashboard/support?view=new&releaseId=${encodeURIComponent(release.id)}`} className={cn(buttonVariants(), "mt-4")}>Create support ticket</Link>
         </Callout>
+        </div>
       ) : null}
 
       {/* PAGE CONTENT */}

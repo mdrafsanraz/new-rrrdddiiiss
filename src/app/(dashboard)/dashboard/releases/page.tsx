@@ -313,6 +313,7 @@ export default async function ReleasesPage({ searchParams }: Props) {
                           {artistName}
                           {r.upc ? `, UPC ${r.upc}` : ""}
                         </p>
+                        {getUserFacingReleaseStatus(status) === "action_required" ? <Link href={`/dashboard/releases/${r.id}#required-actions`} className="mt-2 inline-block text-xs font-semibold text-amber-700 underline underline-offset-4 dark:text-amber-400">View required actions</Link> : null}
                         <p className="mt-2 text-xs text-muted-foreground md:hidden">
                           {dateText ?? "No release date"}, {trackCount} {trackCount === 1 ? "track" : "tracks"}
                         </p>
