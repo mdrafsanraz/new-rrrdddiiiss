@@ -273,8 +273,7 @@ export async function reconcileLabelGridReleaseStatus(
         ...(deliveryJson ? { deliveryJson } : {}),
         lastSyncedAt: new Date(),
         permanentlyLocked,
-        // Reading provider status does not resolve an existing submission error.
-        syncError: nextStatus === "sync_error" ? release.syncError : null,
+        syncError: null,
       },
     });
 
