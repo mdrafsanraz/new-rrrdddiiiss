@@ -27,14 +27,11 @@ export default async function DashboardLayout({
         planLabel={planLabel(user.planId)}
         showAdminLink={isAdminUser(user) && !ctx.isImpersonating}
       >
-        {user.migrationNotice ? (
-          <Callout tone="info" title="Catalog migration in progress">
-            We’re currently migrating your existing content to our new platform.
-            Your live releases will automatically appear in your account once the
-            migration is complete. You can continue submitting new releases during
-            this process.
-          </Callout>
-        ) : null}
+        <Callout tone="info" title="Holiday release notice">
+          Apple Music and YouTube Music need holiday releases earlier than usual,
+          and our office is closed from 19 December to 3 January, so reviews pause
+          too.
+        </Callout>
         {children}
       </DashboardShell>
     </>
