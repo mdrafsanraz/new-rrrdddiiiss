@@ -11,6 +11,7 @@ import {
   canAdminDecide,
   normalizeReleaseStatus,
 } from "@/lib/releases/status";
+import { reviewSubmissionFailureUpdate, type ReviewSubmissionClaim } from "@/lib/releases/review-submission-failure";
 
 const schema = z.object({
   notes: z.string().max(2000).optional(),
@@ -29,6 +30,8 @@ export async function POST(request: Request, { params }: Params) {
   }
 
   const { id } = await params;
+  let claim: ReviewSubmissionClaim | null = null;
+  let providerAccepted = false;
 
   try {
     const body = schema.parse(await request.json().catch(() => ({})));
@@ -82,6 +85,7 @@ export async function POST(request: Request, { params }: Params) {
     // inside submitLabelGridDraftForReview via getLabelGridMediaStatus.
 
     const now = new Date();
+    claim = { release, claimedAt: now, adminId: gate.admin.id };
 
     // Claim the transition under a status guard (double-click safe).
     const claimed = await prisma.release.updateMany({
@@ -147,13 +151,8 @@ export async function POST(request: Request, { params }: Params) {
     });
 
     if (!result.ok) {
-      await prisma.release.update({
-        where: { id },
-        data: {
-          status: "sync_error",
-          syncError: result.error.slice(0, 2000),
-        },
-      });
+      await prisma.release.updateMany(reviewSubmissionFailureUpdate(claim, result.error));
+      claim = null;
       await logReleaseActivity({
         releaseId: id,
         type: "sync_error",
@@ -166,6 +165,7 @@ export async function POST(request: Request, { params }: Params) {
         { status: 502 }
       );
     }
+    providerAccepted = true;
 
     let fresh = await prisma.release.update({
       where: { id },
@@ -178,8 +178,10 @@ export async function POST(request: Request, { params }: Params) {
     });
 
     // Distribute may enter a Preflight hold. Never assume it entered review.
-    await reconcileLabelGridReleaseStatus(id, { deep: false });
-    await syncReleaseQualityReport(id);
+    try {
+      await reconcileLabelGridReleaseStatus(id, { deep: false });
+      await syncReleaseQualityReport(id);
+    } catch (error) { console.error("[admin/approve] submitted; status refresh failed", id, error); }
     fresh = await prisma.release.findUniqueOrThrow({ where: { id }, include: { tracks: true, artist: true, user: true } });
     const preflightHold = fresh.labelgridReviewStatus === "pending_customer_review";
 
@@ -210,6 +212,11 @@ export async function POST(request: Request, { params }: Params) {
       },
     });
   } catch (error) {
+    if (claim && !providerAccepted) {
+      try {
+        await prisma.release.updateMany(reviewSubmissionFailureUpdate(claim, error instanceof Error ? error.message : "Review submission failed"));
+      } catch (restoreError) { console.error("[admin/approve] could not restore review status", id, restoreError); }
+    }
     if (error instanceof z.ZodError) {
       return NextResponse.json(
         { error: error.issues[0]?.message ?? "Invalid input" },

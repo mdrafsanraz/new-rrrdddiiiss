@@ -1344,10 +1344,11 @@ export async function submitLabelGridDraftForReview(input: {
 
     await submitReleaseForReview(lgReleaseId);
 
-    await prisma.release.update({
-      where: { id: release.id },
-      data: { syncError: null },
-    });
+    // The provider accepted the submission. A bookkeeping failure must not
+    // report a failed submit and invite a rollback or duplicate submission.
+    try {
+      await prisma.release.update({ where: { id: release.id }, data: { syncError: null } });
+    } catch (error) { console.error("[labelgrid/submit-review] submitted; local error cleanup failed", release.id, error); }
 
     return { ok: true, releaseId: lgReleaseId, trackIds };
   } catch (error) {
