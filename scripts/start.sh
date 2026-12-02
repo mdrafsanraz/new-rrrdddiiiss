@@ -28,4 +28,8 @@ else
 fi
 
 echo "[rdistro] starting Next.js…"
+if [ -n "${CRON_SECRET:-}" ] && [ -n "${LABELGRID_API_TOKEN:-}" ]; then
+  echo "[rdistro] starting automatic Preflight confirmation worker…"
+  node scripts/preflight-worker.mjs &
+fi
 exec node .next/standalone/server.js

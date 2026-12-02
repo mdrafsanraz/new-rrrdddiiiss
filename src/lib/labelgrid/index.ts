@@ -640,10 +640,10 @@ export async function refreshReleaseQualityReport(releaseId: number | string) {
  * POST /releases/{id}/confirm-review — confirm Preflight hold into LG review.
  * Only when Preflight QC add-on holds the release.
  */
-export function confirmReleaseReview(releaseId: number | string) {
+export function confirmReleaseReview(releaseId: number | string, idempotencyKey?: string) {
   return labelgridFetch<{ status: string; review_status: string }>(
     `/releases/${releaseId}/confirm-review`,
-    { method: "POST" }
+    { method: "POST", idempotencyKey }
   );
 }
 

@@ -38,10 +38,13 @@ export async function POST(_request: Request, { params }: { params: Promise<{ id
       // Submission already succeeded; a follow-up read failure must not invite a duplicate submit.
       try {
         await reconcileLabelGridReleaseStatus(id, { deep: false });
-        await syncReleaseQualityReport(id);
+        await syncReleaseQualityReport(id, { autoConfirm: false });
       } catch (error) { console.error("[admin/resubmit] status refresh failed", id, error); }
       return NextResponse.json({ ok: true });
     });
+    if (outcome.ok && outcome.result.ok) {
+      try { await syncReleaseQualityReport(id); } catch (error) { console.error("[admin/resubmit] automatic Preflight check failed", id, error); }
+    }
     return outcome.ok ? outcome.result : NextResponse.json({ error: "Another operation is in progress. Retry shortly." }, { status: 409 });
   } catch (error) {
     return NextResponse.json({ error: error instanceof LabelGridApiError ? labelGridApiErrorMessage(error) : "Could not resubmit. Refresh release data before retrying." }, { status: 502 });

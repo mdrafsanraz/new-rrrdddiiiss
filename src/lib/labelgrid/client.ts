@@ -35,6 +35,7 @@ export function labelGridApiErrorMessage(error: LabelGridApiError): string {
 }
 
 type RequestOptions = {
+  idempotencyKey?: string;
   timeoutMs?: number;
   method?: string;
   body?: unknown;
@@ -81,6 +82,7 @@ export async function labelgridFetchRaw<T>(
     headers: {
       Authorization: `Bearer ${token}`,
       Accept: "application/json",
+      ...(options.idempotencyKey ? { "Idempotency-Key": options.idempotencyKey } : {}),
       ...(options.body ? { "Content-Type": "application/json" } : {}),
     },
     body: options.body ? JSON.stringify(options.body) : undefined,

@@ -91,9 +91,10 @@ async function processWebhook(
     if (eventKind === "preflight_ready") {
       const release = await prisma.release.findFirst({ where: { labelgridId: String(releaseId) }, select: { id: true } });
       const result = release ? await syncReleaseQualityReport(release.id) : { ok: false, error: "Release is not mapped" };
+      const autoError = "autoConfirmation" in result ? result.autoConfirmation?.error : undefined;
       await prisma.providerWebhookEvent.update({
         where: { id: eventRecord.id },
-        data: { releaseId: release?.id, processed: result.ok, processedAt: result.ok ? new Date() : null, error: result.ok ? null : result.error },
+        data: { releaseId: release?.id, processed: result.ok && !autoError, processedAt: result.ok && !autoError ? new Date() : null, error: autoError || (result.ok ? null : result.error) },
       });
       return;
     }

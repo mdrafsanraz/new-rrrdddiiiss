@@ -170,7 +170,6 @@ export async function POST(request: Request, { params }: Params) {
     let fresh = await prisma.release.update({
       where: { id },
       data: {
-        status: "submitting_to_labelgrid",
         labelgridId: String(result.releaseId),
         syncError: null,
       },

@@ -2,9 +2,15 @@ import { prisma } from "@/lib/db";
 import {
   getReleaseQualityReport,
   refreshReleaseQualityReport,
+  confirmReleaseReview,
 } from "@/lib/labelgrid";
 import { LabelGridApiError, labelGridApiErrorMessage } from "@/lib/labelgrid/client";
 import { deriveQcStatus } from "./qc-state";
+import { automaticallyConfirmPreflight, canAutoConfirmPreflight, AUTO_PREFLIGHT_STATUSES, type AutomaticConfirmation } from "./preflight-auto-confirm";
+import { withSubmissionLock } from "@/lib/releases/submission-lock";
+import { mapLabelGridStatusToLocalStatus } from "@/lib/releases/status";
+import { logReleaseActivity } from "@/lib/releases/activity";
+import { writeAuditLog } from "@/lib/admin/audit";
 
 export type QcIssue = {
   id: string;
@@ -38,10 +44,11 @@ export type QcReportSnapshot = {
  * Fetch Preflight QC for a release and cache on the local row.
  * If QC is not enabled on the LabelGrid account, mark qcEnabled=false.
  */
-export async function syncReleaseQualityReport(localReleaseId: string): Promise<{
+export async function syncReleaseQualityReport(localReleaseId: string, options: { autoConfirm?: boolean } = {}): Promise<{
   ok: boolean;
   report?: QcReportSnapshot;
   error?: string;
+  autoConfirmation?: AutomaticConfirmation;
 }> {
   const release = await prisma.release.findUnique({
     where: { id: localReleaseId },
@@ -137,6 +144,37 @@ export async function syncReleaseQualityReport(localReleaseId: string): Promise<
       },
     });
 
+    if (options.autoConfirm !== false && canAutoConfirmPreflight(snapshot)) {
+      const autoConfirmation = await automaticallyConfirmPreflight({
+        withLock: work => withSubmissionLock(localReleaseId, work),
+        loadRelease: () => prisma.release.findUnique({ where: { id: localReleaseId }, select: {
+          labelgridId: true, status: true, permanentlyLocked: true, manualTakenDown: true,
+          user: { select: { suspended: true, terminated: true } },
+        } }),
+        loadReport: () => syncReleaseQualityReport(localReleaseId, { autoConfirm: false }),
+        confirm: async (providerId, key) => {
+          const receipt = await confirmReleaseReview(providerId, key);
+          if (!["to_review", "audit", "approved"].includes(receipt.review_status)) throw new Error("LabelGrid did not confirm entry into distribution review.");
+          return receipt;
+        },
+        onConfirmed: async (report, receipt) => {
+          const reviewStatus = (receipt as { review_status: string }).review_status;
+          const status = mapLabelGridStatusToLocalStatus(reviewStatus);
+          if (status) await prisma.release.updateMany({
+            where: { id: localReleaseId, status: { in: [...AUTO_PREFLIGHT_STATUSES] }, permanentlyLocked: false, manualTakenDown: false },
+            data: { status, labelgridReviewStatus: reviewStatus, syncError: null },
+          });
+          await logReleaseActivity({ releaseId: localReleaseId, type: "labelgrid_in_review", title: "Preflight QC automatically confirmed into LabelGrid review", metadata: { source: "automatic_preflight", qcStatus: report.status, generatedAt: report.generatedAt } });
+          await writeAuditLog({ action: "release_approved", targetType: "release", targetId: localReleaseId, summary: "Automatically confirmed passed/warning Preflight QC", metadata: { source: "automatic_preflight", qcStatus: report.status, generatedAt: report.generatedAt } });
+        },
+      });
+      if (autoConfirmation.error || autoConfirmation.followUpError) console.error("[preflight/auto-confirm]", localReleaseId, autoConfirmation.error || autoConfirmation.followUpError);
+      if (autoConfirmation.confirmed) {
+        const updated = await syncReleaseQualityReport(localReleaseId, { autoConfirm: false });
+        return { ok: true, report: updated.report ?? snapshot, autoConfirmation };
+      }
+      return { ok: true, report: snapshot, autoConfirmation };
+    }
     return { ok: true, report: snapshot };
   } catch (error) {
     if (error instanceof LabelGridApiError) {

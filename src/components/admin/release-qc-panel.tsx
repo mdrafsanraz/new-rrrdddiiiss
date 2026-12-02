@@ -9,13 +9,13 @@ import { QcBadge } from "@/components/admin/status-badges";
 import { readQcResponse } from "@/lib/labelgrid/qc-response";
 
 const descriptions: Record<string, string> = {
-  pending: "Automated checks are running. The report-ready webhook saves the completed results. Fetch the report to update this panel; no confirmation happens automatically.",
+  pending: "Automated checks are running. Completed Passed or Warning reports are automatically confirmed into LabelGrid review after internal approval.",
   stale: "This release changed after the report was generated. Re-run analysis before relying on these findings.",
   not_run: "No generated report is available yet. QC runs as part of LabelGrid’s submission workflow.",
   not_held: "This release is not held for your QC review. LabelGrid hides findings outside a completed review hold; an empty list does not mean the release passed.",
-  passed: "Checks are complete with no issues reported for this review hold. This does not automatically approve the release.",
+  passed: "Checks passed. Current completed reports are automatically confirmed into LabelGrid review after internal approval.",
   review_required: "Blocking findings need attention. Review the affected tracks and supporting evidence below.",
-  warning: "Review these findings before proceeding. None are flagged as blocking.",
+  warning: "These findings are not blocking. Current completed Warning reports are automatically confirmed into LabelGrid review after internal approval.",
   not_enabled: "LabelGrid reported that Preflight QC is not enabled. If recently enabled, fetch the report again.",
 };
 function dateLabel(value: string | null) {
@@ -58,6 +58,10 @@ export function ReleaseQcPanel({ releaseId, labelgridId, qcStatus, qcChecksInPro
         setNotice("Confirmed into LabelGrid review.");
         router.refresh();
       }
+      if (data.autoConfirmation?.confirmed) {
+        setNotice("Automatically confirmed into LabelGrid review.");
+        router.refresh();
+      } else if (data.autoConfirmation?.error) setError(`Automatic confirmation failed: ${data.autoConfirmation.error}`);
     } catch (err) {
       if (!signal?.aborted) setError(err instanceof Error ? err.message : "QC request failed.");
     } finally { if (!signal?.aborted) setBusy(null); }
@@ -82,7 +86,7 @@ export function ReleaseQcPanel({ releaseId, labelgridId, qcStatus, qcChecksInPro
       <header className="flex flex-wrap items-start justify-between gap-4 border-b border-border p-4 sm:p-5">
         <div className="space-y-1">
           <div className="flex flex-wrap items-center gap-3"><h2 id="preflight-qc-title" className="text-base font-semibold">Preflight QC</h2><QcBadge status={labelgridId ? status : "not_run"} /></div>
-          <p className="text-xs text-muted-foreground">LabelGrid automated quality checks · Admin review remains required</p>
+          <p className="text-xs text-muted-foreground">Passed and Warning reports progress automatically. Blocking findings require admin review.</p>
         </div>
         {canRefresh && labelgridId ? <div className="flex flex-wrap gap-2">
           <Button type="button" variant="outline" disabled={busy !== null} onClick={() => void run("sync")}>{busy === "sync" ? "Fetching…" : "Fetch report"}</Button>
