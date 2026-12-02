@@ -114,7 +114,7 @@ export function ReleaseReviewActions({
     }
     if (outcome === "rejected") {
       const ok = window.confirm(
-        "Permanently reject this release? It cannot be edited or resubmitted. This is a final policy decision, not the same as Changes Required."
+        "Reject this release? It will remain in the catalog with its artwork and audio, and will be permanently locked against editing or resubmission."
       );
       if (!ok) return;
     }
