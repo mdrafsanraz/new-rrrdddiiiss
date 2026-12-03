@@ -82,7 +82,7 @@ export function getPlan(id: string | null | undefined) {
 export const features = [
   {
     title: "One upload, every store",
-    copy: "Send a release once. We route it to Spotify, Apple Music, YouTube, and 150+ stores your listeners already use.",
+    copy: "Send a release once. We route it to Spotify, Apple Music, YouTube, and other major stores your listeners already use.",
     illustration: "stores" as const,
   },
   {

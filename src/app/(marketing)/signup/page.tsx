@@ -18,11 +18,11 @@ export const metadata: Metadata = {
 const valueProps = [
   {
     icon: Lightning,
-    copy: "Live on stores in 24-48 hours",
+    copy: "Submit and track your release",
   },
   {
     icon: Globe,
-    copy: "Spotify, Apple Music, TikTok, and 150+ more",
+    copy: "Spotify, Apple Music, TikTok, and other major stores",
   },
   {
     icon: ChartLineUp,
@@ -35,8 +35,8 @@ export default async function SignupPage() {
   return (
     <section className="mx-auto grid max-w-7xl items-start gap-14 px-6 py-16 md:py-24 lg:grid-cols-[0.9fr_1.1fr]">
       <Reveal className="lg:sticky lg:top-28">
-        <h1 className="max-w-[16ch] text-4xl font-extrabold leading-[1.08] tracking-tight md:text-5xl">
-          Distribute your music to 150+ platforms
+        <h1 className="max-w-[16ch] text-4xl font-semibold leading-[1.08] tracking-tight md:text-5xl">
+          Bring your music to major stores
         </h1>
         <p className="mt-5 max-w-[44ch] text-lg leading-relaxed text-muted-foreground">
           Create your account in minutes. Upload releases, track analytics, and

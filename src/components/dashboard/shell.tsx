@@ -297,7 +297,7 @@ export function DashboardShell({
   return (
     <div className="dashboard-theme min-h-dvh bg-background">
       <div className="flex min-h-dvh">
-        <aside className="sticky top-0 hidden h-dvh w-[248px] shrink-0 self-start flex-col overflow-y-auto border-r border-border/70 bg-card/75 px-5 py-7 backdrop-blur-xl lg:flex">
+        <aside className="sticky top-0 hidden h-dvh w-[248px] shrink-0 self-start flex-col overflow-y-auto border-r border-border/70 bg-card px-5 py-6 lg:flex">
           <AnimatedBrandLogo className="h-9 w-auto" gradientId="dashSideWave" />
           <div className="mt-8 flex-1">
             <NavList pathname={pathname} showAdminLink={showAdminLink} />
@@ -319,7 +319,7 @@ export function DashboardShell({
         </aside>
 
         <div className="flex min-w-0 flex-1 flex-col">
-          <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b border-border/70 bg-background/78 px-4 backdrop-blur-xl lg:px-10">
+          <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b border-border/70 bg-card px-4 lg:px-10">
             <div className="flex items-center gap-3 lg:hidden">
               <button
                 type="button"

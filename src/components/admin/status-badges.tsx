@@ -23,7 +23,7 @@ export function AdminStatusBadge({ status }: { status: string }) {
   return (
     <span
       className={cn(
-        "inline-flex shrink-0 items-center rounded-sm px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide",
+        "inline-flex shrink-0 items-center rounded-sm px-1.5 py-0.5 text-xs font-medium",
         tones[s] ?? "bg-muted text-muted-foreground"
       )}
     >
@@ -34,37 +34,37 @@ export function AdminStatusBadge({ status }: { status: string }) {
 
 export function QcBadge({ status }: { status: string | null | undefined }) {
   if (status === "not_held" || status === "stale") {
-    return <span className="text-[11px] font-medium text-muted-foreground">{status === "stale" ? "Out of date" : "Not on hold"}</span>;
+    return <span className="text-xs font-medium text-muted-foreground">{status === "stale" ? "Out of date" : "Not on hold"}</span>;
   }
   if (!status || status === "not_run") {
     return (
-      <span className="text-[11px] text-muted-foreground">Not run</span>
+      <span className="text-xs text-muted-foreground">Not run</span>
     );
   }
   if (status === "not_enabled") {
     return (
-      <span className="text-[11px] text-muted-foreground">N/A</span>
+      <span className="text-xs text-muted-foreground">N/A</span>
     );
   }
   if (status === "passed") {
     return (
-      <span className="text-[11px] font-medium text-emerald-800">✓ Passed</span>
+      <span className="text-xs font-medium text-emerald-800">✓ Passed</span>
     );
   }
   if (status === "pending") {
     return (
-      <span className="text-[11px] font-medium text-muted-foreground">
+      <span className="text-xs font-medium text-muted-foreground">
         Pending
       </span>
     );
   }
   if (status === "warning") {
     return (
-      <span className="text-[11px] font-medium text-amber-900">⚠ Warning</span>
+      <span className="text-xs font-medium text-amber-900">⚠ Warning</span>
     );
   }
   return (
-    <span className="text-[11px] font-medium text-red-800">
+    <span className="text-xs font-medium text-red-800">
       ● Review required
     </span>
   );

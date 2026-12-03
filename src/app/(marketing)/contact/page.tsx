@@ -12,10 +12,10 @@ export default function ContactPage() {
   return (
     <section className="mx-auto grid max-w-7xl items-start gap-14 px-6 py-16 md:py-24 lg:grid-cols-[0.9fr_1.1fr]">
       <Reveal>
-        <p className="text-sm font-semibold uppercase tracking-[0.16em] text-primary">
+        <p className="text-sm font-medium text-primary">
           Contact
         </p>
-        <h1 className="mt-4 max-w-[14ch] text-4xl font-extrabold tracking-tight md:text-6xl">
+        <h1 className="mt-4 max-w-[14ch] text-4xl font-semibold tracking-tight md:text-6xl">
           Talk to the desk.
         </h1>
         <p className="mt-6 max-w-[44ch] text-lg leading-relaxed text-muted-foreground">

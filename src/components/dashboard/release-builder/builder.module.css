@@ -1,11 +1,11 @@
 .root {
-  --builder-control-height: 2.625rem;
+  --builder-control-height: var(--control-height);
 }
 
 .root :where(input[type="text"], input[type="number"], input[type="date"], input[type="url"], select, [data-builder-control]) {
   height: var(--builder-control-height);
   min-height: var(--builder-control-height);
-  padding-block: 0.55rem;
+  padding-block: 0.5rem;
   box-shadow: none;
 }
 
@@ -29,6 +29,6 @@
 
 @media (max-width: 639px) {
   .root {
-    --builder-control-height: 2.75rem;
+    --builder-control-height: var(--control-height-touch);
   }
 }

@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils";
 /**
  * Generalizes the release-builder's `Panel` (border border-border bg-card
  * p-5 sm:p-6) into a reusable, composable surface for the rest of the
- * dashboard. Sharp corners, no shadow — matches the existing design system.
+ * dashboard. Shared panel radius and quiet borders match the dashboard surfaces.
  */
 function Card({
   className,
@@ -15,7 +15,7 @@ function Card({
     <div
       data-slot="card"
       className={cn(
-        "border border-border bg-card",
+        "rounded-xl border border-border bg-card",
         interactive &&
           "transition-colors duration-[450ms] ease-[var(--ease-rdistro)] hover:bg-[color-mix(in_oklch,var(--card),var(--foreground)_3%)]",
         className

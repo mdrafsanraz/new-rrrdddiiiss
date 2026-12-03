@@ -65,7 +65,7 @@ export function AdminShell({
     <nav className="space-y-5" aria-label="Admin">
       {visibleNavGroups.map((group) => (
         <div key={group.label}>
-          <p className="mb-1.5 px-2.5 font-mono text-[9px] font-semibold uppercase tracking-[0.16em] text-muted-foreground/70">
+          <p className="mb-2 px-3 text-xs font-medium text-muted-foreground">
             {group.label}
           </p>
           <div className="flex flex-col gap-0.5">
@@ -81,7 +81,7 @@ export function AdminShell({
                   onClick={() => setOpen(false)}
                   aria-current={active ? "page" : undefined}
                   className={cn(
-                    "rounded-md px-2.5 py-1.5 text-[13px] font-medium transition-colors",
+                    "rounded-lg px-3 py-2 text-sm font-medium transition-colors",
                     active
                       ? "bg-foreground text-background"
                       : "text-muted-foreground hover:bg-muted hover:text-foreground"
@@ -100,25 +100,25 @@ export function AdminShell({
   return (
     <div className="min-h-dvh bg-[oklch(0.965_0.004_250)] text-foreground">
       <div className="mx-auto flex min-h-dvh max-w-[1600px]">
-        <aside className="hidden w-56 shrink-0 flex-col border-r border-border/80 bg-card px-3 py-5 lg:flex">
+        <aside className="hidden w-60 shrink-0 flex-col border-r border-border/80 bg-card px-3 py-5 lg:flex">
           <div className="px-1">
             <AnimatedBrandLogo
               className="h-8 w-auto"
               gradientId="adminSideWave"
             />
-            <p className="mt-1.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
+            <p className="mt-1.5 text-xs font-medium text-muted-foreground">
               Operations
             </p>
           </div>
           <div className="mt-6 flex-1 overflow-y-auto pb-5">{nav}</div>
           <div className="border-t border-border/80 pt-4">
             <p className="truncate px-1 text-xs font-medium">{adminName}</p>
-            <p className="mt-0.5 px-1 text-[10px] uppercase tracking-wide text-muted-foreground">
+            <p className="mt-0.5 px-1 text-xs capitalize text-muted-foreground">
               {adminRole.replace("_", " ")}
             </p>
             <Link
               href="/dashboard"
-              className="mt-2 block px-1 text-[11px] text-muted-foreground underline-offset-2 hover:underline"
+              className="mt-2 block px-1 text-xs text-muted-foreground underline-offset-2 hover:underline"
             >
               User dashboard
             </Link>
@@ -134,12 +134,13 @@ export function AdminShell({
         </aside>
 
         <div className="flex min-w-0 flex-1 flex-col">
-          <header className="sticky top-0 z-30 flex h-12 items-center gap-3 border-b border-border/80 bg-card/95 px-3 backdrop-blur lg:px-6">
-            <div className="flex items-center gap-2 lg:hidden">
+          <header className="sticky top-0 z-30 flex h-14 min-w-0 items-center gap-2 border-b border-border/80 bg-card px-3 sm:gap-3 lg:px-6">
+            <div className="flex shrink-0 items-center gap-2 lg:hidden">
               <button
                 type="button"
-                className="grid size-8 cursor-pointer place-items-center rounded-md hover:bg-muted"
+                className="grid size-10 cursor-pointer place-items-center rounded-md hover:bg-muted"
                 aria-label={open ? "Close menu" : "Open menu"}
+                aria-expanded={open}
                 onClick={() => setOpen((v) => !v)}
               >
                 {open ? (
@@ -154,10 +155,12 @@ export function AdminShell({
             <button
               type="button"
               onClick={() => setSearchOpen(true)}
-              className="ml-auto flex h-8 max-w-md flex-1 cursor-pointer items-center gap-2 rounded-md border border-border bg-background px-3 text-left text-xs text-muted-foreground transition-colors hover:border-foreground/20 lg:ml-0"
+              aria-label="Search users and releases"
+              className="ml-auto flex h-10 min-w-0 max-w-md flex-1 cursor-pointer items-center gap-2 rounded-md border border-border bg-background px-3 text-left text-xs text-muted-foreground transition-colors hover:border-foreground/20 lg:ml-0"
             >
               <MagnifyingGlass className="size-3.5 shrink-0" />
-              <span className="truncate">Search users, releases, UPC, ISRC…</span>
+              <span className="truncate sm:hidden">Search</span>
+              <span className="hidden truncate sm:inline">Search users, releases, UPC, ISRC…</span>
               <kbd className="ml-auto hidden rounded border border-border px-1.5 py-0.5 font-mono text-[10px] sm:inline">
                 ⌘K
               </kbd>
@@ -165,19 +168,19 @@ export function AdminShell({
 
             <Link
               href="/admin/review-queue"
-              className={cn(buttonVariants(), "h-8 shrink-0 px-3 text-xs")}
+              className={cn(buttonVariants(), "h-10 shrink-0 px-3 text-xs")}
             >
               Review queue
             </Link>
           </header>
 
           {open ? (
-            <div className="max-h-[calc(100dvh-3rem)] overflow-y-auto border-b border-border bg-card px-3 py-4 lg:hidden">
+            <div className="max-h-[calc(100dvh-3.5rem)] overflow-y-auto border-b border-border bg-card px-3 py-4 lg:hidden">
               {nav}
             </div>
           ) : null}
 
-          <main className="flex-1 px-3 py-5 lg:px-6 lg:py-6">{children}</main>
+          <main className="min-w-0 flex-1 px-3 py-5 lg:px-6 lg:py-6">{children}</main>
         </div>
       </div>
 

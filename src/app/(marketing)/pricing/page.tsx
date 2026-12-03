@@ -17,7 +17,7 @@ const faqs = [
   },
   {
     q: "How fast do releases go live?",
-    a: "Most releases are live on major stores within 24-48 hours. Pro gets priority review when the queue is busy.",
+    a: "Timing depends on review requirements and the stores you select. Pro includes priority review.",
   },
 ];
 
@@ -26,10 +26,10 @@ export default function PricingPage() {
     <>
       <section className="mx-auto max-w-7xl px-6 pt-16 md:pt-24">
         <Reveal className="mx-auto max-w-2xl text-center">
-          <p className="text-sm font-semibold uppercase tracking-[0.16em] text-primary">
+          <p className="text-sm font-medium text-primary">
             Pricing
           </p>
-          <h1 className="mt-4 text-4xl font-extrabold tracking-tight md:text-6xl">
+          <h1 className="mt-4 text-4xl font-semibold tracking-tight md:text-6xl">
             Pay yearly. Keep the royalties.
           </h1>
           <p className="mt-6 text-lg leading-relaxed text-muted-foreground">
@@ -46,7 +46,7 @@ export default function PricingPage() {
       <section className="border-t border-border bg-card">
         <div className="mx-auto max-w-3xl px-6 py-20 md:py-24">
           <Reveal>
-            <h2 className="text-center text-3xl font-extrabold tracking-tight">
+            <h2 className="text-center text-3xl font-semibold tracking-tight">
               Common questions
             </h2>
           </Reveal>

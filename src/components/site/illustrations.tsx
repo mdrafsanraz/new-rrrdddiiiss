@@ -1,8 +1,6 @@
 "use client";
 
-import { CheckCircle, MusicNote, Play, TrendUp } from "@phosphor-icons/react";
-import { motion, useReducedMotion } from "motion/react";
-import { AsciiEqualizer } from "@/components/site/ascii-art";
+import { CheckCircle, MusicNote } from "@phosphor-icons/react";
 import { AreaChart } from "@/components/charts/area-chart";
 import { Area } from "@/components/charts/area";
 import { Grid } from "@/components/charts/grid";
@@ -45,152 +43,48 @@ function ReleaseCover({
   );
 }
 
-/**
- * Hero illustration: a floating dashboard mockup with a live streams chart
- * and release cards. Product-forward, inspired by distributor dashboards.
- */
+/** Illustrative product preview. All figures and catalog rows below are examples. */
 export function HeroIllustration({ className }: { className?: string }) {
-  const reduceMotion = useReducedMotion();
-
   return (
-    <div className={cn("relative", className)} aria-hidden="true">
-      {/* Main dashboard card */}
-      <motion.div
-        className="relative z-10 rounded-2xl border border-border bg-card p-6 shadow-xl shadow-primary/5"
-        initial={reduceMotion ? false : { opacity: 0, y: 24 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-      >
-        <div className="flex items-center justify-between">
-          <div>
-            <p className="text-xs font-medium text-muted-foreground">
-              Total streams
-            </p>
-            <p className="mt-1 text-2xl font-bold tracking-tight">1,284,410</p>
+    <figure className={cn("min-w-0", className)}>
+      <figcaption className="mb-3 flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
+        <span className="font-medium">Example dashboard</span>
+        <span>Illustrative data</span>
+      </figcaption>
+      <div className="overflow-hidden rounded-2xl border border-border bg-card" aria-hidden="true">
+        <div className="flex items-center justify-between gap-3 border-b border-border px-5 py-4 sm:px-6">
+          <span className="text-sm font-semibold">Your catalog</span>
+          <span className="text-xs text-muted-foreground">Streams & releases</span>
+        </div>
+        <div className="p-5 sm:p-6">
+          <p className="text-xs text-muted-foreground">Streams in this example</p>
+          <p className="mt-1 text-3xl font-semibold tabular-nums">
+            {streamData.reduce((total, point) => total + point.streams, 0).toLocaleString("en-US")}
+          </p>
+          <div className="mt-4">
+            <AreaChart data={streamData} aspectRatio="5 / 2" animationDuration={0}>
+              <Grid horizontal />
+              <Area dataKey="streams" fill="var(--primary)" stroke="var(--primary)" fillOpacity={0.1} strokeWidth={2} />
+            </AreaChart>
           </div>
-          <span className="flex items-center gap-1 rounded-full bg-emerald-600/10 px-2.5 py-1 text-xs font-semibold text-emerald-700">
-            <TrendUp className="size-3.5" weight="bold" />
-            +32%
-          </span>
-        </div>
-        <div className="mt-4">
-          <AreaChart
-            data={streamData}
-            aspectRatio="5 / 2"
-            animationDuration={900}
-          >
-            <Grid horizontal />
-            <Area
-              dataKey="streams"
-              fill="var(--primary)"
-              stroke="var(--primary)"
-              fillOpacity={0.14}
-              strokeWidth={2}
-            />
-          </AreaChart>
-        </div>
-        <div className="mt-5 grid gap-2.5">
-          {releaseCovers.slice(0, 2).map((release, index) => (
-            <motion.div
-              key={release.title}
-              className="flex items-center gap-3 rounded-xl border border-border bg-background px-3 py-2.5"
-              initial={reduceMotion ? false : { opacity: 0, x: -16 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{
-                delay: 0.4 + index * 0.15,
-                duration: 0.45,
-                ease: [0.22, 1, 0.36, 1],
-              }}
-            >
-              <ReleaseCover
-                from={release.from}
-                to={release.to}
-                className="size-9"
-              />
-              <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-semibold">
-                  {release.title}
-                </p>
-                <p className="truncate text-xs text-muted-foreground">
-                  {release.artist}
-                </p>
+          <p className="mt-2 text-xs text-muted-foreground">Illustrative weekly streams</p>
+          <div className="mt-6 divide-y divide-border border-t border-border">
+            {releaseCovers.slice(0, 2).map((release) => (
+              <div key={release.title} className="flex items-center gap-3 py-4 last:pb-0">
+                <ReleaseCover from={release.from} to={release.to} className="size-10" />
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-sm font-medium">{release.title}</p>
+                  <p className="truncate text-xs text-muted-foreground">{release.artist}</p>
+                </div>
+                <span className="flex items-center gap-1.5 text-xs font-medium text-emerald-700">
+                  <CheckCircle className="size-4" weight="fill" />Live
+                </span>
               </div>
-              <span className="flex items-center gap-1 rounded-full bg-emerald-600/10 px-2 py-0.5 text-[11px] font-semibold text-emerald-700">
-                <CheckCircle className="size-3" weight="fill" />
-                Live
-              </span>
-            </motion.div>
-          ))}
+            ))}
+          </div>
         </div>
-      </motion.div>
-
-      {/* Floating now-playing chip */}
-      <motion.div
-        className="absolute -left-4 top-10 z-20 hidden items-center gap-2.5 rounded-xl border border-border bg-card px-3.5 py-2.5 shadow-lg md:flex"
-        initial={reduceMotion ? false : { opacity: 0, y: 16 }}
-        animate={
-          reduceMotion
-            ? { opacity: 1 }
-            : { opacity: 1, y: [0, -8, 0] }
-        }
-        transition={
-          reduceMotion
-            ? { duration: 0 }
-            : {
-                opacity: { delay: 0.7, duration: 0.4 },
-                y: {
-                  delay: 1,
-                  duration: 5,
-                  repeat: Infinity,
-                  ease: "easeInOut",
-                },
-              }
-        }
-      >
-        <span className="grid size-8 place-items-center rounded-full bg-primary text-primary-foreground">
-          <Play className="size-3.5" weight="fill" />
-        </span>
-        <div>
-          <p className="text-xs font-semibold">On Spotify</p>
-          <p className="text-[11px] text-muted-foreground">in 24-48 hours</p>
-        </div>
-        <AsciiEqualizer bars={6} className="text-sm text-[#a855f7]" />
-      </motion.div>
-
-      {/* Floating royalty chip */}
-      <motion.div
-        className="absolute -right-3 bottom-14 z-20 hidden rounded-xl border border-border bg-card px-3.5 py-2.5 shadow-lg md:block"
-        initial={reduceMotion ? false : { opacity: 0, y: 16 }}
-        animate={
-          reduceMotion
-            ? { opacity: 1 }
-            : { opacity: 1, y: [0, 8, 0] }
-        }
-        transition={
-          reduceMotion
-            ? { duration: 0 }
-            : {
-                opacity: { delay: 0.9, duration: 0.4 },
-                y: {
-                  delay: 1.2,
-                  duration: 6,
-                  repeat: Infinity,
-                  ease: "easeInOut",
-                },
-              }
-        }
-      >
-        <p className="text-xs font-medium text-muted-foreground">
-          Royalty payout
-        </p>
-        <p className="text-lg font-bold tracking-tight text-emerald-700">
-          $2,841.20
-        </p>
-        <p className="text-[11px] font-semibold text-emerald-700">
-          100% yours
-        </p>
-      </motion.div>
-    </div>
+      </div>
+    </figure>
   );
 }
 
@@ -206,13 +100,10 @@ export function AnalyticsIllustration({ className }: { className?: string }) {
     >
       <div className="flex items-center justify-between">
         <p className="text-sm font-semibold">Streams by week</p>
-        <span className="flex items-center gap-1 rounded-full bg-emerald-600/10 px-2.5 py-1 text-xs font-semibold text-emerald-700">
-          <TrendUp className="size-3.5" weight="bold" />
-          +32%
-        </span>
+        <span className="text-xs text-muted-foreground">Example data</span>
       </div>
       <div className="mt-4">
-        <AreaChart data={streamData} aspectRatio="2 / 1" animationDuration={900}>
+        <AreaChart data={streamData} aspectRatio="2 / 1" animationDuration={0}>
           <Grid horizontal />
           <Area
             dataKey="streams"
@@ -229,7 +120,6 @@ export function AnalyticsIllustration({ className }: { className?: string }) {
 
 /** Release queue rows animating in */
 export function ReleaseQueueIllustration({ className }: { className?: string }) {
-  const reduceMotion = useReducedMotion();
   const statuses = [
     { label: "Live", tone: "text-emerald-700 bg-emerald-600/10" },
     { label: "In review", tone: "text-amber-600 bg-amber-500/10" },
@@ -245,17 +135,9 @@ export function ReleaseQueueIllustration({ className }: { className?: string }) 
       aria-hidden="true"
     >
       {releaseCovers.map((release, index) => (
-        <motion.div
+        <div
           key={release.title}
           className="flex items-center gap-3.5 rounded-xl border border-border bg-background px-4 py-3"
-          initial={reduceMotion ? false : { opacity: 0, y: 14 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.5 }}
-          transition={{
-            delay: index * 0.12,
-            duration: 0.45,
-            ease: [0.22, 1, 0.36, 1],
-          }}
         >
           <ReleaseCover
             from={release.from}
@@ -270,13 +152,13 @@ export function ReleaseQueueIllustration({ className }: { className?: string }) 
           </div>
           <span
             className={cn(
-              "rounded-full px-2.5 py-1 text-[11px] font-semibold",
+              "rounded-full px-2.5 py-1 text-xs font-semibold",
               statuses[index].tone
             )}
           >
             {statuses[index].label}
           </span>
-        </motion.div>
+        </div>
       ))}
     </div>
   );
@@ -284,7 +166,6 @@ export function ReleaseQueueIllustration({ className }: { className?: string }) 
 
 /** Royalty split bars */
 export function RoyaltySplitIllustration({ className }: { className?: string }) {
-  const reduceMotion = useReducedMotion();
   const splits = [
     { name: "You", pct: 70, bar: "bg-emerald-600", label: "text-emerald-700" },
     { name: "Producer", pct: 20, bar: "bg-primary", label: "text-primary" },
@@ -300,23 +181,16 @@ export function RoyaltySplitIllustration({ className }: { className?: string }) 
       aria-hidden="true"
     >
       <p className="text-sm font-semibold">Royalty splits</p>
-      {splits.map((split, index) => (
+      {splits.map((split) => (
         <div key={split.name} className="grid gap-2">
           <div className="flex items-baseline justify-between text-sm">
             <span className="font-medium">{split.name}</span>
-            <span className={cn("font-bold", split.label)}>{split.pct}%</span>
+            <span className={cn("font-semibold", split.label)}>{split.pct}%</span>
           </div>
           <div className="h-2.5 overflow-hidden rounded-full bg-muted">
-            <motion.div
+            <div
               className={cn("h-full rounded-full", split.bar)}
-              initial={reduceMotion ? { width: `${split.pct}%` } : { width: 0 }}
-              whileInView={{ width: `${split.pct}%` }}
-              viewport={{ once: true, amount: 0.6 }}
-              transition={{
-                delay: index * 0.12,
-                duration: 0.7,
-                ease: [0.22, 1, 0.36, 1],
-              }}
+              style={{ width: `${split.pct}%` }}
             />
           </div>
         </div>
@@ -327,7 +201,6 @@ export function RoyaltySplitIllustration({ className }: { className?: string }) 
 
 /** Store delivery grid */
 export function StoreGridIllustration({ className }: { className?: string }) {
-  const reduceMotion = useReducedMotion();
   const tiles = [
     "Spotify",
     "Apple Music",
@@ -337,7 +210,7 @@ export function StoreGridIllustration({ className }: { className?: string }) {
     "Deezer",
     "TikTok",
     "Instagram",
-    "+142 more",
+    "More stores",
   ];
 
   return (
@@ -349,23 +222,15 @@ export function StoreGridIllustration({ className }: { className?: string }) {
       aria-hidden="true"
     >
       {tiles.map((tile, index) => (
-        <motion.div
+        <div
           key={tile}
           className={cn(
             "grid min-h-16 place-items-center rounded-xl border border-border bg-background px-2 py-3 text-center text-xs font-semibold",
             index === tiles.length - 1 && "bg-primary/5 text-primary"
           )}
-          initial={reduceMotion ? false : { opacity: 0, scale: 0.92 }}
-          whileInView={{ opacity: 1, scale: 1 }}
-          viewport={{ once: true, amount: 0.4 }}
-          transition={{
-            delay: index * 0.05,
-            duration: 0.35,
-            ease: [0.22, 1, 0.36, 1],
-          }}
         >
           {tile}
-        </motion.div>
+        </div>
       ))}
     </div>
   );

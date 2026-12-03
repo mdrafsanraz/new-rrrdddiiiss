@@ -18,10 +18,10 @@ export default async function FeaturesPage() {
     <>
       <section className="mx-auto max-w-7xl px-6 pt-16 md:pt-24">
         <Reveal className="mx-auto max-w-2xl text-center">
-          <p className="text-sm font-semibold uppercase tracking-[0.16em] text-primary">
+          <p className="text-sm font-medium text-primary">
             Features
           </p>
-          <h1 className="mt-4 text-4xl font-extrabold tracking-tight md:text-6xl">
+          <h1 className="mt-4 text-4xl font-semibold tracking-tight md:text-6xl">
             Built for the release, not the demo
           </h1>
           <p className="mt-6 text-lg leading-relaxed text-muted-foreground">
@@ -43,7 +43,7 @@ export default async function FeaturesPage() {
               >
                 <FeatureArt kind={feature.illustration} />
                 <div>
-                  <h2 className="text-3xl font-extrabold tracking-tight">
+                  <h2 className="text-3xl font-semibold tracking-tight">
                     {feature.title}
                   </h2>
                   <p className="mt-4 max-w-[48ch] text-base leading-relaxed text-muted-foreground">

@@ -101,10 +101,10 @@ export function AsciiTerminal({ className }: { className?: string }) {
           ▸ encoding audio ............ <span className="text-emerald-400">ok</span>
         </p>
         <p className="text-white/55">
-          ▸ delivering to 150+ stores . <span className="text-emerald-400">ok</span>
+          ▸ delivering to your stores . <span className="text-emerald-400">ok</span>
         </p>
         <p className="text-emerald-400">
-          ✓ live in 24-48h <span className="rdistro-caret">▌</span>
+          ✓ delivery status in your dashboard <span className="rdistro-caret">▌</span>
         </p>
       </div>
     </div>

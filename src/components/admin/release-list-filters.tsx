@@ -42,12 +42,12 @@ export function ReleaseListFilters({ search, filter }: { search: ReleaseListSear
   const scopedSearch = { ...search, source: "rdistro", filter };
   return <section aria-label="Find and filter releases" className="rounded-xl border border-border bg-card">
     <nav aria-label="Frequently used review filters" className="flex flex-wrap gap-2 border-b border-border px-4 py-3 sm:px-5">
-      {(["pending_review", "labelgrid_in_review"] as const).map((value) => <Link key={value} href={releaseListHref(scopedSearch, { filter: value })} aria-current={filter === value ? "page" : undefined} className={`inline-flex min-h-9 items-center border px-3 text-xs font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring ${filter === value ? "border-primary bg-primary/10 text-primary" : "border-border text-muted-foreground hover:bg-muted hover:text-foreground"}`}>{value === "pending_review" ? "In RDISTRO Review" : "In LabelGrid Review"}</Link>)}
+      {(["pending_review", "labelgrid_in_review"] as const).map((value) => <Link key={value} href={releaseListHref(scopedSearch, { filter: value })} aria-current={filter === value ? "page" : undefined} className={`inline-flex min-h-10 items-center rounded-lg border px-3 text-xs font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring ${filter === value ? "border-primary bg-primary/10 text-primary" : "border-border text-muted-foreground hover:bg-muted hover:text-foreground"}`}>{value === "pending_review" ? "In RDISTRO Review" : "In LabelGrid Review"}</Link>)}
     </nav>
     <form action="/admin/releases" className="p-4 sm:p-5">
       <input type="hidden" name="source" value="rdistro" />
-      <div className="grid items-end gap-3 lg:grid-cols-[minmax(0,1fr)_240px_auto]">
-        <label className="min-w-0 space-y-2 text-xs font-semibold">Search releases
+      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-end gap-3 lg:grid-cols-[minmax(0,1fr)_240px_auto]">
+        <label className="col-span-2 min-w-0 space-y-2 text-xs font-semibold lg:col-span-1">Search releases
           <span className="relative block"><MagnifyingGlass size={16} aria-hidden className="pointer-events-none absolute left-3 top-3 text-muted-foreground" /><input name="q" defaultValue={search.q} placeholder="Title, UPC, ISRC, catalog ID or user email" className={`${inputClass} pl-9 font-normal`} /></span>
         </label>
         <label className="space-y-2 text-xs font-semibold">Release view
@@ -60,14 +60,14 @@ export function ReleaseListFilters({ search, filter }: { search: ReleaseListSear
       <details open={active.length > 0} className="group mt-4 border-t border-border pt-3">
         <summary className="flex w-fit cursor-pointer list-none items-center gap-2 rounded text-xs font-medium text-muted-foreground focus-visible:outline-2 focus-visible:outline-ring [&::-webkit-details-marker]:hidden"><SlidersHorizontal size={15} aria-hidden />Advanced filters{active.length ? <span className="rounded bg-muted px-1.5 py-0.5 tabular-nums">{active.length}</span> : null}<CaretDown size={12} aria-hidden className="group-open:rotate-180" /></summary>
         <div className="mt-4 grid gap-5 md:grid-cols-3">
-          <fieldset className="min-w-0 space-y-3"><legend className="mb-3 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">People and ownership</legend>
+          <fieldset className="min-w-0 space-y-3"><legend className="mb-3 text-xs font-medium text-muted-foreground">People and ownership</legend>
             {(["user", "artist", "label"] as const).map((key) => <label key={key} className="block space-y-1.5 text-xs font-medium">{advancedLabels[key]}<input name={key} defaultValue={search[key]} placeholder={key === "user" ? "Name or email" : `Search ${key}`} className={inputClass} /></label>)}
           </fieldset>
-          <fieldset className="min-w-0 space-y-3"><legend className="mb-3 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Identifiers and schedule</legend>
+          <fieldset className="min-w-0 space-y-3"><legend className="mb-3 text-xs font-medium text-muted-foreground">Identifiers and schedule</legend>
             <div className="grid grid-cols-2 gap-2">{(["upc", "isrc"] as const).map((key) => <label key={key} className="min-w-0 space-y-1.5 text-xs font-medium">{advancedLabels[key]}<input name={key} defaultValue={search[key]} className={inputClass} /></label>)}</div>
             {(["dateFrom", "dateTo"] as const).map((key) => <label key={key} className="block space-y-1.5 text-xs font-medium">{advancedLabels[key]}<input type="date" name={key} defaultValue={search[key]} className={inputClass} /></label>)}
           </fieldset>
-          <fieldset className="min-w-0 space-y-3"><legend className="mb-3 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Delivery and exceptions</legend>
+          <fieldset className="min-w-0 space-y-3"><legend className="mb-3 text-xs font-medium text-muted-foreground">Delivery and exceptions</legend>
             {(["dspStatus", "qc", "docs"] as const).map((key) => <label key={key} className="block space-y-1.5 text-xs font-medium">{advancedLabels[key]}<select name={key} defaultValue={search[key] ?? ""} className={inputClass}><option value="">Any</option>{Object.entries(choiceLabels[key]).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>)}
           </fieldset>
         </div>
@@ -75,8 +75,8 @@ export function ReleaseListFilters({ search, filter }: { search: ReleaseListSear
       </details>
     </form>
     {search.q || active.length ? <div aria-label="Active filters" className="flex flex-wrap items-center gap-2 border-t border-border px-4 py-3 sm:px-5">
-      <span className="mr-1 text-[11px] text-muted-foreground">Applied</span>
-      {[...(search.q ? [{ key: "q" as const, label: "Search", value: search.q }] : []), ...active].map((item) => <Link key={item.key} href={releaseListHref(scopedSearch, { [item.key]: undefined })} aria-label={`Remove ${item.label} filter: ${item.value}`} className="inline-flex max-w-full items-center gap-2 rounded-md border border-border bg-muted/40 px-2 py-1 text-[11px] hover:border-foreground/40"><span className="truncate">{item.label}: {item.value}</span><X size={11} aria-hidden className="shrink-0" /></Link>)}
+      <span className="mr-1 text-xs text-muted-foreground">Applied</span>
+      {[...(search.q ? [{ key: "q" as const, label: "Search", value: search.q }] : []), ...active].map((item) => <Link key={item.key} href={releaseListHref(scopedSearch, { [item.key]: undefined })} aria-label={`Remove ${item.label} filter: ${item.value}`} className="inline-flex max-w-full items-center gap-2 rounded-md border border-border bg-muted/40 px-2 py-1 text-xs hover:border-foreground/40"><span className="truncate">{item.label}: {item.value}</span><X size={11} aria-hidden className="shrink-0" /></Link>)}
       <Link href={releaseListHref({ source: "rdistro", filter }, {})} className="ml-auto text-xs font-semibold text-muted-foreground hover:text-foreground hover:underline">Clear all</Link>
     </div> : null}
   </section>;
