@@ -129,6 +129,15 @@ export async function notifyReleaseStatusChanged(input: {
   statusLabel: string;
   statusDescription: string;
 }) {
+  // Temporary pause for review-status notices only. Other release updates,
+  // including Changes Required, continue through the normal email flow.
+  if (
+    input.statusLabel.trim().toLowerCase() === "in review" &&
+    process.env.RELEASE_IN_REVIEW_EMAILS_ENABLED?.trim().toLowerCase() !== "true"
+  ) {
+    return;
+  }
+
   return sendBrandedEmail({
     to: input.to,
     subject: `Release update: ${input.releaseTitle} is ${input.statusLabel}`,
